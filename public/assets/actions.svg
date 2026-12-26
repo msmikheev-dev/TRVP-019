@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="edit" viewBox="0 0 24 24">
+    <path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/>
+  </symbol>
+  <symbol id="move" viewBox="0 0 24 24">
+    <path d="M3 7h17l-4-4M21 17H4l4 4"/>
+  </symbol>
+  <symbol id="delete" viewBox="0 0 24 24">
+    <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+  </symbol>
+</svg>

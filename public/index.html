@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Аптека · Кабинет провизора</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="Управление сменой">
+      <strong><b>✚</b> Аптека</strong>
+      <span>Кабинет провизора</span>
+      <div class="date">
+        <time id="today"></time>
+        <button data-act="next" class="soft">Следующий день →</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button data-act="orders">Заказы</button>
+      <button data-act="stock">Остатки</button>
+      <button data-act="log">Журнал смен</button>
+    </div>
+    <div class="heading">
+      <h1 id="title">Заказы</h1>
+      <button id="new" data-act="new">＋ Новый заказ</button>
+    </div>
+    <div id="screen">Загрузка…</div>
+  </main>
+
+  <dialog id="modal" aria-labelledby="caption">
+    <form id="form">
+      <div class="heading">
+        <h2 id="caption"></h2>
+        <button type="button" class="plain" data-act="close" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="fields"></div>
+      <p id="error" role="alert"></p>
+      <footer>
+        <button type="button" class="soft" data-act="close">Отмена</button>
+        <button id="save" type="submit">Сохранить</button>
+      </footer>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+
+  <!-- Заказы и позиции -->
+  <template id="empty-view">
+    <section class="empty">
+      <div class="cross">✚</div>
+      <h2>Пока нет заказов</h2>
+      <p>Создайте заказ, затем добавьте препараты.</p>
+      <button data-act="new">Создать первый заказ</button>
+    </section>
+  </template>
+
+  <template id="orders-view">
+    <div class="orders-container">
+      <aside>
+        <div class="count"></div>
+        <ol class="orders-list"></ol>
+      </aside>
+      <section>
+        <div class="heading">
+          <h2 class="customer"></h2>
+          <div class="buttons">
+            <button class="plain" data-act="edit">Изменить</button>
+            <button class="danger" data-act="delete">Удалить</button>
+          </div>
+        </div>
+        <small class="order-id"></small>
+        <div class="info">
+          <div>Дата заказа<strong class="order-date"></strong></div>
+          <div>Рецепт<strong class="prescription"></strong></div>
+        </div>
+        <div class="heading">
+          <h3 class="total"></h3>
+          <button data-act="add" class="soft">＋ Добавить</button>
+        </div>
+        <ul class="items-list"></ul>
+        <p class="empty-items">В этом заказе ещё нет препаратов.</p>
+      </section>
+    </div>
+  </template>
+
+  <template id="order-card">
+    <li>
+      <button class="order" data-act="choose">
+        <span></span>
+        <strong></strong>
+        <small></small>
+      </button>
+    </li>
+  </template>
+
+  <template id="item-card">
+    <li>
+      <article>
+        <div>
+          <strong></strong>
+          <small></small>
+        </div>
+        <div class="buttons">
+          <button class="plain" data-act="editItem">
+            <svg aria-hidden="true"><use href="/assets/actions.svg#edit"></use></svg>Изменить
+          </button>
+          <button class="plain" data-act="move">
+            <svg aria-hidden="true"><use href="/assets/actions.svg#move"></use></svg>Перенести
+          </button>
+          <button class="danger" data-act="delItem">
+            <svg aria-hidden="true"><use href="/assets/actions.svg#delete"></use></svg>Удалить
+          </button>
+        </div>
+      </article>
+    </li>
+  </template>
+
+  <!-- Склад и журнал -->
+  <template id="stock-view">
+    <section>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Препарат</th>
+              <th>Отпуск</th>
+              <th>На складе</th>
+              <th>В резерве</th>
+              <th>Доступно</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </template>
+
+  <template id="shift-card">
+    <details>
+      <summary></summary>
+      <div class="shipped"></div>
+      <h3>Поступление на склад</h3>
+      <div class="supply"></div>
+    </details>
+  </template>
+
+  <template id="shipment">
+    <p>
+      <strong></strong>
+      <small></small>
+      <span></span>
+    </p>
+  </template>
+
+  <!-- Поля модальных форм -->
+  <template id="order-form">
+    <div>
+      <small hidden></small>
+      <label>ФИО заказчика
+        <input name="customer" required maxlength="150" autofocus>
+      </label>
+      <label>Дата заказа
+        <input type="date" name="day" required>
+      </label>
+      <label>Рецепт на препарат
+        <select name="prescription">
+          <option value="">Без рецепта</option>
+        </select>
+      </label>
+    </div>
+  </template>
+
+  <template id="item-form">
+    <div>
+      <small hidden></small>
+      <p></p>
+      <label>Препарат и доступное количество
+        <select name="drug" required></select>
+      </label>
+      <label>Количество, шт.
+        <input type="number" name="quantity" min="1" step="1" required>
+      </label>
+    </div>
+  </template>
+
+  <template id="move-form">
+    <div>
+      <p></p>
+      <label>Заказ получателя
+        <select name="target" required></select>
+      </label>
+    </div>
+  </template>
+</body>
+</html>

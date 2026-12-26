@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS clock (
+  day TEXT PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS drugs (
+  id INTEGER PRIMARY KEY,
+  name TEXT UNIQUE,
+  stock INTEGER CHECK (stock >= 0),
+  rx INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id TEXT PRIMARY KEY,
+  customer TEXT NOT NULL,
+  day TEXT NOT NULL,
+  prescription INTEGER REFERENCES drugs(id)
+);
+
+CREATE TABLE IF NOT EXISTS items (
+  id TEXT PRIMARY KEY,
+  orderId TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  drug INTEGER NOT NULL REFERENCES drugs(id),
+  quantity INTEGER NOT NULL CHECK (quantity > 0)
+);
+
+CREATE TABLE IF NOT EXISTS journal (
+  day TEXT PRIMARY KEY,
+  orders TEXT,
+  delivery TEXT
+);
